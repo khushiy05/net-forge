@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Contact | NetForge Network Consulting in Nagpur</title>
-  <meta name="description" content="Contact NetForge for network consulting in Nagpur. Book a free 20-minute discussion about your network, firewall, SD-WAN or Cisco ACI project.">
+  <title>Contact | Accifera Network Consulting in Nagpur</title>
+  <meta name="description" content="Contact Accifera for network consulting in Nagpur. Book a free 20-minute discussion about your network, firewall, SD-WAN or Cisco ACI project.">
 
   <link href="assets/img/favicon.png" rel="icon">
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
@@ -146,6 +146,14 @@
     #contact.contact {
       padding: 80px 0;
     }
+
+    /* "Other" service box */
+    #otherServiceWrap {
+      display: none;
+    }
+    #otherServiceWrap.show {
+      display: block;
+    }
   </style>
 </head>
 
@@ -155,7 +163,7 @@
     <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
 
       <a href="index.html" class="logo d-flex align-items-center me-auto me-lg-0">
-        <h1 class="sitename">NET<span class="logo-mark">!</span>FORGE</h1>
+        <h1 class="sitename">ACCI<span class="logo-mark">F</span>ERA</h1>
       </a>
 
       <nav id="navmenu" class="navmenu">
@@ -248,8 +256,8 @@
 
             <form id="contactForm" class="contact-form" novalidate>
               <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
-              <input type="hidden" name="subject" value="New enquiry from NetForge website">
-              <input type="hidden" name="from_name" value="NetForge Website">
+              <input type="hidden" name="subject" value="New enquiry from Accifera website">
+              <input type="hidden" name="from_name" value="Accifera Website">
               <input type="checkbox" name="botcheck" class="d-none" tabindex="-1" autocomplete="off">
 
               <div class="row gy-4">
@@ -269,7 +277,7 @@
                   <input type="number" name="branches" class="form-control" placeholder="Number of branches/sites" min="1">
                 </div>
                 <div class="col-md-6">
-                  <select name="service" class="form-select">
+                  <select name="service" id="serviceSelect" class="form-select">
                     <option value="">Service needed</option>
                     <option>Network Assessment</option>
                     <option>Network Architecture</option>
@@ -282,7 +290,11 @@
                     <option>Monitoring</option>
                     <option>Manage Network (Monthly Support)</option>
                     <option>Automation</option>
+                    <option>Other</option>
                   </select>
+                </div>
+                <div class="col-md-12" id="otherServiceWrap">
+                  <input type="text" name="service_other" id="serviceOther" class="form-control" placeholder="Please specify the service you need *" maxlength="150">
                 </div>
                 <div class="col-md-12">
                   <textarea name="message" class="form-control" rows="6" placeholder="Tell us about your network *" required></textarea>
@@ -310,7 +322,7 @@
         <div class="row gy-4">
           <div class="col-lg-5 col-md-6 footer-about">
             <a href="index.html" class="logo d-flex align-items-center">
-              <span class="sitename">NetForge</span>
+              <span class="sitename">Accifera</span>
             </a>
             <div class="footer-contact pt-3">
               <p>Nagpur</p>
@@ -346,8 +358,8 @@
 
     <div class="copyright">
       <div class="container text-center">
-        <p>© <span>Copyright</span> <strong class="px-1 sitename">NetForge</strong> <span>All Rights Reserved</span></p>
-        <div class="credits">Designed by NetForge</div>
+        <p>© <span>Copyright</span> <strong class="px-1 sitename">Accifera</strong> <span>All Rights Reserved</span></p>
+        <div class="credits">Designed by Accifera</div>
       </div>
     </div>
   </footer>
@@ -372,11 +384,26 @@
       if (!form) return;
       var result = document.getElementById('formResult');
       var btn = document.getElementById('contactBtn');
+      var serviceSelect = document.getElementById('serviceSelect');
+      var otherWrap = document.getElementById('otherServiceWrap');
+      var otherInput = document.getElementById('serviceOther');
 
       function show(msg, ok) {
         result.textContent = msg;
         result.className = 'form-result ' + (ok ? 'success' : 'error');
       }
+
+      // Show / hide the "Other" box
+      function toggleOther() {
+        if (serviceSelect.value === 'Other') {
+          otherWrap.classList.add('show');
+          otherInput.focus();
+        } else {
+          otherWrap.classList.remove('show');
+          otherInput.value = '';
+        }
+      }
+      serviceSelect.addEventListener('change', toggleOther);
 
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -391,6 +418,11 @@
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           show('Please enter a valid email address.', false);
+          return;
+        }
+        if (serviceSelect.value === 'Other' && !otherInput.value.trim()) {
+          show('Please specify the service you need.', false);
+          otherInput.focus();
           return;
         }
 
@@ -409,6 +441,7 @@
           if (data.success) {
             show('Thank you! Your message has been sent. We reply within 24 hours.', true);
             form.reset();
+            toggleOther();
           } else {
             show('Something went wrong. Please email us directly.', false);
           }
